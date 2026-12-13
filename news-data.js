@@ -35,6 +35,10 @@
 
 const NEWS_DATA = [
     {
+        date: "2026.12.5",
+        title: "修士2年の石橋侑也さん，眞野健さん，兼松祥己さん，修士1年の伊藤頼矢さんにIEEE東京支部より感謝状が授与されました．",
+    },
+    {
         date: "2026.09.17",
         title: "2026年9月に開催されたSICE FESTIVAL 2026において、修士2年の眞野健さんの「Acoustic Levitation and Manipulation Using Multiple Laguerre-Gaussian Beams with a Common Focus」がFinalists of the SICE Annual Conference Poster Presentation AwardとMitsubishi Electric Idea Awardを受賞しました。"
     },
