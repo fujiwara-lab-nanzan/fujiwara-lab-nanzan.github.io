@@ -453,15 +453,18 @@ img {
   margin-bottom: 0.2rem;
 }
 
-.news-summary-list a {
-  display: block;
+.news-summary-list .title {
   color: var(--light-text-primary);
   font-size: 0.95rem;
   line-height: 1.7;
 }
 
-.news-summary-list a:hover {
+/* 本文中に埋め込んだリンク（トピックスページと同じく青文字＋下線） */
+.news-summary-list .title a {
   color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  word-break: break-all;
 }
 
 /* ==================================
@@ -516,6 +519,15 @@ img {
   font-weight: 500;
   line-height: 1.7;
   color: var(--light-text-primary);
+}
+
+/* トピックス本文中のリンク
+   メンバーページの教員名リンクと同様に、リンク色と下線を常に表示しています */
+.news-item .title a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  word-break: break-all;
 }
 
 /* ニュース内の画像エリア */

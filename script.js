@@ -758,6 +758,40 @@ function initRingGallery() {
 // HTMLの特定のコンテナ要素へ自動で要素を生成して流し込みます。
 // - index.html用: ID「index-news-list」へ、最新の5件をシンプルなリスト形式で表示
 // - news.html用: ID「news-page-list」へ、西暦ごとにグループ化して詳細表示
+// トピックス本文の書式変換
+// - HTML特殊文字はエスケープ（タグとしては解釈しない）
+// - 改行（\n）→ 改行表示
+// - [表示テキスト](https://...) → 表示テキストにリンク
+// - 本文中の https://... → そのURL自体をリンク
+function formatNewsText(text) {
+    const escapeHtml = (s) => String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const makeLink = (url, label) =>
+        `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+
+    // [表示テキスト](URL) または 素のURL を検出
+    const pattern = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"'（）「」、。]+)/g;
+    let html = '';
+    let lastIndex = 0;
+    let match;
+    const source = String(text ?? '');
+    while ((match = pattern.exec(source)) !== null) {
+        html += escapeHtml(source.slice(lastIndex, match.index));
+        if (match[1]) {
+            html += makeLink(match[2], match[1]);
+        } else {
+            html += makeLink(match[3], match[3]);
+        }
+        lastIndex = pattern.lastIndex;
+    }
+    html += escapeHtml(source.slice(lastIndex));
+    return html.replace(/\r?\n/g, '<br>');
+}
+
 function initDynamicNews() {
     // データが定義されていない場合は何もしない
     if (typeof NEWS_DATA === 'undefined' || !Array.isArray(NEWS_DATA)) return;
@@ -772,7 +806,9 @@ function initDynamicNews() {
             const li = document.createElement('li');
             // 日付と本文はそれぞれブロック要素にして、確実に行を分ける
             // （news.html 側の .news-item と同じ構造にそろえています）
-            li.innerHTML = `<p class="date">${item.date}</p><a class="title" href="news.html">${item.title}</a>`;
+            // 本文は普通の文章として表示し、埋め込んだリンクだけを押せるようにしています。
+            // トピックスページへは一覧下の「トピックス一覧」から移動します。
+            li.innerHTML = `<p class="date">${item.date}</p><p class="title">${formatNewsText(item.title)}</p>`;
             indexNewsList.appendChild(li);
         });
     }
@@ -817,7 +853,7 @@ function initDynamicNews() {
 
                 itemDiv.innerHTML = `
                     <p class="date">${item.date}</p>
-                    <h3 class="title">${item.title}</h3>
+                    <h3 class="title">${formatNewsText(item.title)}</h3>
                     ${imageHtml}
                 `;
                 newsPageList.appendChild(itemDiv);
